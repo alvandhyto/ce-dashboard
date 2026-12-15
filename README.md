@@ -25,7 +25,7 @@ Everything shares one design system and one registry, so adding a new tool or ge
 | Tool            | What it does                                                                                                                                 |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Speedtest**   | Measures latency, jitter, download and upload with a live gauge. Built on the [OpenSpeedTest](https://github.com/openspeedtest/Speed-Test) engine. |
-| **Generators**  | Menu of configuration generators, behind an access key. Currently: **FortiGate** (30G and 40F, FortiOS 7.2 and 7.4, single or dual link), **KFC**, **Chatime** and **Rodamas**. |
+| **Generators**  | Menu of configuration generators, behind an access key. Currently: **FortiGate** (30G and 40F, FortiOS 7.2 and 7.4, single or dual link), **KFC**, **Chatime**, **Rodamas** and **BCA**. |
 | **Placeholder** | Tic-tac-toe against the computer. A slot for whatever comes next.                                                                            |
 
 ## Tech stack
@@ -278,6 +278,12 @@ It generates every template in every combination (single and dual link, static a
 `src/configurators/rodamas/`. The template (`public/templates/rodamas/Template Branch 40F 7.4.13.conf`) is the running Indramayu branch with its site values turned into placeholders: hostname, site name (SNMP location and community), the IDOLA /30 on `wan` (FortiGate on the second address, gateway on the first), the LAN /24 from "IP Fortinet" (FortiGate on .1, guest VLAN on 192.169.<same third octet>.1; admin-sport stays 8443), Loopback205 and the five overlay tunnel IPs.
 
 Secrets (ENC values, certificates) are kept as in the backup, since they are the same on every branch. DHCP reservations were taken out: their MAC addresses belong to Indramayu's devices. After changing the template, run `npx tsx scripts/verify-rodamas.ts`.
+
+## The BCA generator
+
+`src/configurators/bca/`. The template (`public/templates/bca/Template Branch 50E 6.2.17.conf`) is the running Tobelo branch (FortiGate 50E) with its site values turned into placeholders: hostname, the SID in wan1's alias (`<SID>-TO-FO_LA`), the wan1 /30 (FortiGate on the second address, gateway on the first) and Loopback205 (FortiManager and TACACS+ source, BGP router-id and the advertised prefix). Everything else is the same on Tobelo, Wayame and Golden City.
+
+Secrets (ENC values, certificates, FortiToken entries) are kept as in the backup. lan1's speed is left on auto, as it differs per site. After changing the template, run `npx tsx scripts/verify-bca.ts`.
 
 ## Access control
 

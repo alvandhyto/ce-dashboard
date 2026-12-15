@@ -101,6 +101,16 @@ export const APPS: Record<AppId, AppDefinition> = {
         section: "generators",
         ...onDemand(() => import("../configurators/rodamas/RodamasConfigurator")),
     },
+    bca: {
+        id: "bca",
+        title: "BCA FortiGate",
+        description:
+            "BCA branch configuration (50E, FortiOS 6.2): wan1 /30 with its SID and Loopback205 for the management overlay.",
+        icon: <img src="/icons/bcalogo.png" alt="" width={24} height={24} className="h-6 w-6" />,
+        accent: "cobalt",
+        section: "generators",
+        ...onDemand(() => import("../configurators/bca/BcaConfigurator")),
+    },
 };
 
 const launcherFor = (app: AppDefinition): Launcher => ({

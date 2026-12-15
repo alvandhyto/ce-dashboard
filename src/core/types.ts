@@ -5,7 +5,8 @@ export type AppId =
     | "fortigate"
     | "kfc"
     | "chatime"
-    | "rodamas";
+    | "rodamas"
+    | "bca";
 
 /** Where an app lives. "generators" apps sit behind the access gate. */
 export type Section = "main" | "generators";
