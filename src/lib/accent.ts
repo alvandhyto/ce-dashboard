@@ -4,7 +4,7 @@
  * Tailwind only generates classes it can find as complete strings in the source,
  * so every class is written out in full here instead of being built from a name.
  */
-export type Accent = "blue" | "rose" | "amber" | "violet" | "teal";
+export type Accent = "blue" | "rose" | "amber" | "violet" | "teal" | "cobalt";
 
 interface AccentStyles {
     /** Solid fill for primary buttons. */
@@ -61,5 +61,14 @@ export const ACCENTS: Record<Accent, AccentStyles> = {
         stroke: "stroke-amber-500",
         activeCard:
             "border-amber-300 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-500/10",
+    },
+    // BCA's logo blue (#0060af). Not a Tailwind colour, so it is written as arbitrary values.
+    cobalt: {
+        solid: "bg-[#0060af] text-white hover:bg-[#004d8c] focus-visible:ring-[#0060af]/50",
+        tile: "bg-[#0060af]/10 text-[#0060af] dark:bg-[#0060af]/20 dark:text-[#5ea3e6]",
+        text: "text-[#0060af] dark:text-[#5ea3e6]",
+        stroke: "stroke-[#0060af]",
+        activeCard:
+            "border-[#0060af]/40 bg-[#0060af]/5 dark:border-[#0060af]/50 dark:bg-[#0060af]/15",
     },
 };
