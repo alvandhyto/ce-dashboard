@@ -104,7 +104,7 @@ export default function RodamasConfigurator({ onBack }: AppProps) {
 
             <FormSection
                 title="LAN and Loopback"
-                description="LAN /24 with the FortiGate on .1. The guest VLAN becomes 192.169.<same third octet>.1/24. The port after the colon is the admin HTTPS port (8443 if left out)."
+                description="LAN /24 with the FortiGate on .1. The guest VLAN becomes 192.169.<same third octet>.1/24."
             >
                 <FieldGrid fields={form.fieldsIn("lan")} {...form.fieldProps} />
             </FormSection>
