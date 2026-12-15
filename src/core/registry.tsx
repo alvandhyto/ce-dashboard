@@ -91,6 +91,16 @@ export const APPS: Record<AppId, AppDefinition> = {
         section: "generators",
         ...onDemand(() => import("../configurators/chatime/ChatimeConfigurator")),
     },
+    rodamas: {
+        id: "rodamas",
+        title: "Rodamas FortiGate",
+        description:
+            "Rodamas (Tumbakmas) branch configuration (40F, FortiOS 7.4): IDOLA link, LAN, Loopback205 and the overlay tunnel IPs.",
+        icon: <img src="/icons/rodamaslogo.png" alt="" width={24} height={24} className="h-6 w-6" />,
+        accent: "amber",
+        section: "generators",
+        ...onDemand(() => import("../configurators/rodamas/RodamasConfigurator")),
+    },
 };
 
 const launcherFor = (app: AppDefinition): Launcher => ({

@@ -25,7 +25,7 @@ Everything shares one design system and one registry, so adding a new tool or ge
 | Tool            | What it does                                                                                                                                 |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Speedtest**   | Measures latency, jitter, download and upload with a live gauge. Built on the [OpenSpeedTest](https://github.com/openspeedtest/Speed-Test) engine. |
-| **Generators**  | Menu of configuration generators, behind an access key. Currently: **FortiGate** (30G and 40F, FortiOS 7.2 and 7.4, single or dual link), **KFC** and **Chatime**. |
+| **Generators**  | Menu of configuration generators, behind an access key. Currently: **FortiGate** (30G and 40F, FortiOS 7.2 and 7.4, single or dual link), **KFC**, **Chatime** and **Rodamas**. |
 | **Placeholder** | Tic-tac-toe against the computer. A slot for whatever comes next.                                                                            |
 
 ## Tech stack
@@ -272,6 +272,12 @@ It generates every template in every combination (single and dual link, static a
 
 - The preview shows whether it still matches the form. Change a field after generating and it is marked as outdated.
 - Templates are cached per session. If a template file is missing, the form shows an error with a Retry button.
+
+## The Rodamas generator
+
+`src/configurators/rodamas/`. The template (`public/templates/rodamas/Template Branch 40F 7.4.13.conf`) is the running Indramayu branch with its site values turned into placeholders: hostname, site name (SNMP location and community), the IDOLA /30 on `wan` (FortiGate on the second address, gateway on the first), the LAN /24 from "IP Fortinet" (FortiGate on .1, guest VLAN on 192.169.<same third octet>.1, admin port from the part after the colon), Loopback205 and the five overlay tunnel IPs.
+
+Secrets (ENC values, certificates) are kept as in the backup, since they are the same on every branch. DHCP reservations were taken out: their MAC addresses belong to Indramayu's devices. After changing the template, run `npx tsx scripts/verify-rodamas.ts`.
 
 ## Access control
 
