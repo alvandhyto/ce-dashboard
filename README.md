@@ -275,7 +275,7 @@ It generates every template in every combination (single and dual link, static a
 
 ## The Rodamas generator
 
-`src/configurators/rodamas/`. The template (`public/templates/rodamas/Template Branch 40F 7.4.13.conf`) is the running Indramayu branch with its site values turned into placeholders: hostname, site name (SNMP location and community), the IDOLA /30 on `wan` (FortiGate on the second address, gateway on the first), the LAN /24 from "IP Fortinet" (FortiGate on .1, guest VLAN on 192.169.<same third octet>.1, admin port from the part after the colon), Loopback205 and the five overlay tunnel IPs.
+`src/configurators/rodamas/`. The template (`public/templates/rodamas/Template Branch 40F 7.4.13.conf`) is the running Indramayu branch with its site values turned into placeholders: hostname, site name (SNMP location and community), the IDOLA /30 on `wan` (FortiGate on the second address, gateway on the first), the LAN /24 from "IP Fortinet" (FortiGate on .1, guest VLAN on 192.169.<same third octet>.1; admin-sport stays 8443), Loopback205 and the five overlay tunnel IPs.
 
 Secrets (ENC values, certificates) are kept as in the backup, since they are the same on every branch. DHCP reservations were taken out: their MAC addresses belong to Indramayu's devices. After changing the template, run `npx tsx scripts/verify-rodamas.ts`.
 

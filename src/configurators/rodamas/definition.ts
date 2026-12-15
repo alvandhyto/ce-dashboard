@@ -31,9 +31,6 @@ export const FALLBACK_FILENAME = "rodamas";
 export const outputFileName = (hostname: string) =>
     `${hostname || FALLBACK_FILENAME}.conf`;
 
-/** Admin HTTPS port when "IP Fortinet" has none, as on every running branch. */
-const DEFAULT_ADMIN_PORT = "8443";
-
 /* ------------------------------------------------------------------ */
 /* Tunnels                                                              */
 /* ------------------------------------------------------------------ */
@@ -115,27 +112,13 @@ export const INITIAL_VALUES: RodamasValues = {
     tun_vpntunnel2: "",
 };
 
-/** "172.23.23.1" or "172.23.23.1:8443". */
-export function parseFortinetAddress(
-    value: string,
-): { ip: string; port: string } | null {
-    const match = /^([^:]+)(?::(\d{1,5}))?$/.exec(value);
-    if (!match || !isValidIPv4(match[1])) return null;
-    const port = match[2] ?? DEFAULT_ADMIN_PORT;
-    const n = Number(port);
-    if (!Number.isInteger(n) || n < 1 || n > 65535) return null;
-    return { ip: match[1], port: String(n) };
-}
-
 /**
  * The LAN is a /24 in the template (and its guest VLAN 192.169.<same third octet>.0/24), with
  * the FortiGate on .1 and DHCP handing out .2 to .254. So the address must end in .1.
  */
 const fortinetRule: Rule = (value) => {
-    const parsed = parseFortinetAddress(value);
-    if (!parsed)
-        return "Enter the FortiGate LAN IP, optionally with the admin port, for example 172.23.23.1:8443.";
-    if (!parsed.ip.endsWith(".1")) {
+    if (!isValidIPv4(value)) return "Enter a valid IPv4 address, for example 172.23.23.1.";
+    if (!value.endsWith(".1")) {
         return "On every branch the FortiGate is .1 of its /24 LAN, for example 172.23.23.1.";
     }
     return null;
@@ -210,7 +193,7 @@ export const FIELDS: readonly FieldDef<RodamasFieldKey, RodamasOptions>[] = [
         key: "ip_fortinet",
         group: "lan",
         label: "IP Fortinet (LAN)",
-        placeholder: "e.g. 172.23.23.1:8443",
+        placeholder: "e.g. 172.23.23.1",
         required: true,
         rules: [fortinetRule],
     },
@@ -241,10 +224,7 @@ export const FIELDS: readonly FieldDef<RodamasFieldKey, RodamasOptions>[] = [
 /** Everything the template needs from the form, worked out once. Expects trimmed, validated input. */
 export function sitePlan(values: RodamasValues) {
     const idola = getSubnet(values.ip_idola);
-    const fortinet = parseFortinetAddress(values.ip_fortinet);
-    const lanPrefix = fortinet
-        ? fortinet.ip.split(".").slice(0, 3).join(".")
-        : "";
+    const lanPrefix = values.ip_fortinet.split(".").slice(0, 3).join(".");
     const third = lanPrefix.split(".")[2] ?? "";
     const site = values.site_name.toUpperCase();
     return {
@@ -252,7 +232,6 @@ export function sitePlan(values: RodamasValues) {
         wanGateway: idola?.at(1) ?? "",
         lanPrefix,
         guestPrefix: third ? `192.169.${third}` : "",
-        adminPort: fortinet?.port ?? DEFAULT_ADMIN_PORT,
         site,
         siteSlug: site.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
     };
@@ -264,7 +243,6 @@ export function buildReplacements(values: RodamasValues): Replacements {
         "[HOSTNAME]": values.hostname,
         "[SITE_NAME]": plan.site,
         "[SITE_SLUG]": plan.siteSlug,
-        "[ADMIN_PORT]": plan.adminPort,
         "[SID_WAN]": values.sid_wan,
         "[IP_WAN]": plan.wanIp,
         "[IP_GATEWAY_WAN]": plan.wanGateway,

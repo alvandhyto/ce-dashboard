@@ -29,7 +29,7 @@ const VALUES: RodamasValues = {
     site_name: "Pontianak",
     sid_wan: "2026727341 - Internet 10 Mbps",
     ip_idola: "103.8.187.192/30",
-    ip_fortinet: "172.23.23.1:8443",
+    ip_fortinet: "172.23.23.1",
     loopback205: "100.104.4.250",
     tun_inet_la: "169.254.105.99",
     tun_inetnew: "169.254.100.99",
