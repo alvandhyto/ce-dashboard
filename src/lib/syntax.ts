@@ -16,3 +16,17 @@ export function classifyFortiOSLine(line: string): LineKind {
     if (/^(end|next)$/.test(text)) return "end";
     return "plain";
 }
+
+/**
+ * RouterOS scripts (/export style): a /menu path opens a section, add/set/remove change it,
+ * # is a comment.
+ */
+export function classifyRouterOSLine(line: string): LineKind {
+    const text = line.trim();
+
+    if (text === "") return "plain";
+    if (text.startsWith("#")) return "comment";
+    if (text.startsWith("/")) return "keyword";
+    if (/^(add|set|remove|enable|disable|unset)\b/.test(text)) return "setting";
+    return "plain";
+}

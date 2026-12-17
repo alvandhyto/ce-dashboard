@@ -71,6 +71,15 @@ export const APPS: Record<AppId, AppDefinition> = {
         section: "generators",
         ...onDemand(() => import("../configurators/fortigate/FortigateConfigurator")),
     },
+    mikrotik: {
+        id: "mikrotik",
+        title: "MikroTik",
+        description: "Standard internet-only MikroTik config for RouterOS 6 and 7, single link.",
+        icon: <img src="/icons/mikrotiklogo.svg" alt="" width={24} height={24} className="h-6 w-6" />,
+        accent: "graphite",
+        section: "generators",
+        ...onDemand(() => import("../configurators/mikrotik/MikrotikConfigurator")),
+    },
     kfc: {
         id: "kfc",
         title: "KFC FortiGate",
@@ -94,8 +103,7 @@ export const APPS: Record<AppId, AppDefinition> = {
     rodamas: {
         id: "rodamas",
         title: "Rodamas FortiGate",
-        description:
-            "Rodamas (Tumbakmas) branch configuration (40F, FortiOS 7.4): IDOLA link, LAN, Loopback205 and the overlay tunnel IPs.",
+        description: "Rodamas branch configuration for the Tumbakmas sites: 40F.",
         icon: <img src="/icons/rodamaslogo.png" alt="" width={24} height={24} className="h-6 w-6" />,
         accent: "amber",
         section: "generators",
@@ -104,8 +112,7 @@ export const APPS: Record<AppId, AppDefinition> = {
     bca: {
         id: "bca",
         title: "BCA FortiGate",
-        description:
-            "BCA branch configuration (50E, FortiOS 6.2): wan1 /30 with its SID and Loopback205 for the management overlay.",
+        description: "BCA branch configuration: 50E.",
         icon: <img src="/icons/bcalogo.png" alt="" width={24} height={24} className="h-6 w-6" />,
         accent: "cobalt",
         section: "generators",
@@ -127,7 +134,7 @@ const launcherFor = (app: AppDefinition): Launcher => ({
 const GENERATORS_LAUNCHER: Launcher = {
     key: "generators",
     title: "Generators",
-    description: "Fill in a site's details and get a ready-to-load FortiGate config from the project template.",
+    description: "Fill in a site's details and get a ready-to-load FortiGate or MikroTik config from the project template.",
     icon: <Terminal className="h-5 w-5" />,
     accent: "rose",
     route: { name: "generators" },

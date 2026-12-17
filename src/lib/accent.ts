@@ -4,7 +4,7 @@
  * Tailwind only generates classes it can find as complete strings in the source,
  * so every class is written out in full here instead of being built from a name.
  */
-export type Accent = "blue" | "rose" | "amber" | "violet" | "teal" | "cobalt";
+export type Accent = "blue" | "rose" | "amber" | "violet" | "teal" | "cobalt" | "graphite";
 
 interface AccentStyles {
     /** Solid fill for primary buttons. */
@@ -70,5 +70,14 @@ export const ACCENTS: Record<Accent, AccentStyles> = {
         stroke: "stroke-[#0060af]",
         activeCard:
             "border-[#0060af]/40 bg-[#0060af]/5 dark:border-[#0060af]/50 dark:bg-[#0060af]/15",
+    },
+    // MikroTik's logo grey (#293239). Too dark to read on the dark theme, so dark mode uses a light grey.
+    graphite: {
+        solid: "bg-[#293239] text-white hover:bg-[#1b2126] focus-visible:ring-[#293239]/50",
+        tile: "bg-[#293239]/10 text-[#293239] dark:bg-white/10 dark:text-[#b8c2cc]",
+        text: "text-[#293239] dark:text-[#b8c2cc]",
+        stroke: "stroke-[#293239] dark:stroke-[#b8c2cc]",
+        activeCard:
+            "border-[#293239]/40 bg-[#293239]/5 dark:border-white/25 dark:bg-white/5",
     },
 };

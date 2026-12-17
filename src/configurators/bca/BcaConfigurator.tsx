@@ -95,10 +95,7 @@ export default function BcaConfigurator({ onBack }: AppProps) {
                 />
             </FormSection>
 
-            <FormSection
-                title="WAN and Loopback"
-                description="wan1 /30: the provider's router is the first address, the FortiGate the second. Loopback205 carries management (FortiManager, TACACS+, BGP)."
-            >
+            <FormSection title="WAN and Loopback">
                 <FieldGrid fields={form.fieldsIn("wan")} {...form.fieldProps} />
             </FormSection>
         </ConfiguratorLayout>
