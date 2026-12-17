@@ -63,13 +63,18 @@ This is the key that unlocks the Generators section. Restart the dev server afte
 
 ## Deploying
 
-The server runs `server.ts` under pm2, from a clone of this repository on the `main` branch. After merging into `main`, deploy on the server with:
+The server runs `server.ts` under the `deploy` user's pm2, from a clone of this repository on the `main` branch (`/var/www/html/ce-dashboard`). After merging into `main`, deploy on the server as that user:
 
 ```bash
-scripts/deploy.sh
+cd /var/www/html/ce-dashboard
+sudo -u deploy -H scripts/deploy.sh
 ```
 
+Run pm2 commands the same way (`sudo -u deploy -H pm2 list`). A pm2 under another user (root included) starts a second copy that fights the first one over the port.
+
 It pulls, runs `npm ci`, builds into `dist-next/`, swaps that in for `dist/` and reloads pm2. It stops at the first failure, so a broken build leaves the running version up.
+
+nginx sits in front and serves HTTPS on port 443 with a self-signed certificate for the server's IP; it forwards to the app on `127.0.0.1:3080` (`PORT=3080` in the server's `.env`). Port 3000 belongs to another app on the same server.
 
 Don't edit files in the server's copy: the next pull refuses to overwrite them, and the deploy fails until they are stashed or discarded.
 
