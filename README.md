@@ -25,7 +25,7 @@ Everything shares one design system and one registry, so adding a new tool or ge
 | Tool            | What it does                                                                                                                                 |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Speedtest**   | Measures latency, jitter, download and upload with a live gauge. Built on the [OpenSpeedTest](https://github.com/openspeedtest/Speed-Test) engine. |
-| **Generators**  | Menu of configuration generators, behind an access key. Currently: **FortiGate** (30G and 40F, FortiOS 7.2 and 7.4, single or dual link), **KFC**, **Chatime**, **Rodamas** and **BCA**. |
+| **Generators**  | Menu of configuration generators, behind an access key. Currently: **FortiGate** (30G and 40F, FortiOS 7.2 and 7.4, single or dual link), **KFC**, **Chatime**, **Rodamas**, **BCA** and **MikroTik** (any client, RouterOS 6 and 7). |
 | **Placeholder** | Tic-tac-toe against the computer. A slot for whatever comes next.                                                                            |
 
 ## Tech stack
@@ -284,6 +284,12 @@ Secrets (ENC values, certificates) are kept as in the backup, since they are the
 `src/configurators/bca/`. The template (`public/templates/bca/Template Branch 50E 6.2.17.conf`) is the running Tobelo branch (FortiGate 50E) with its site values turned into placeholders: hostname, the SID in wan1's alias (`<SID>-TO-FO_LA`), the wan1 /30 (FortiGate on the second address, gateway on the first) and Loopback205 (FortiManager and TACACS+ source, BGP router-id and the advertised prefix). Everything else is the same on Tobelo, Wayame and Golden City.
 
 Secrets (ENC values, certificates, FortiToken entries) are kept as in the backup. lan1's speed is left on auto, as it differs per site. After changing the template, run `npx tsx scripts/verify-bca.ts`.
+
+## The MikroTik generator
+
+`src/configurators/mikrotik/`. Not tied to one customer: an internet-only MikroTik with a single link, management over Loopback205 and a LAN bridge. The template (`public/templates/mikrotik/Template Internet 6.49.5.rsc`) is the running Jajanan Anak Bangsa branch (RB1100) with its site values turned into placeholders: identity, WAN port and address (masquerade and default route follow it), Loopback205 (BGP205 router-id and network, RADIUS source), LAN address with its DHCP pool and network, and the bridge ports, which are built from the form. LAN port comments are not set.
+
+The form picks the model (its port list), the WAN port and the LAN ports. IP WAN is the router's address; a /30 entered by its network address puts the gateway first and the router second, as in the datek. Secrets (SSTP password, RADIUS secret) are kept as in the backup. Left out of the template: the second DHCP server on ether13, the wireless security profile and the manual clock entry. There are two RouterOS 7 templates with the same config in v7 syntax, differing from v6 only in BGP and NTP: `Template Internet 7.rsc` for 7.1 to 7.19 (AS and router-id on `/routing bgp connection`) and `Template Internet 7.20.rsc` for 7.20 and later (AS and router-id on `/routing bgp instance`). Both advertise Loopback205 through the `BGP205-NETWORKS` address list and use `/system ntp client servers`. The SSTP account and BGP AS are the same on every site. After changing a template, run `npx tsx scripts/verify-mikrotik.ts`.
 
 ## Access control
 

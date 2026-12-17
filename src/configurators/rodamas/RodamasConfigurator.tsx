@@ -95,17 +95,11 @@ export default function RodamasConfigurator({ onBack }: AppProps) {
                 />
             </FormSection>
 
-            <FormSection
-                title="WAN IDOLA"
-                description="Port WAN. The provider's router is the first address of the /30, the FortiGate the second."
-            >
+            <FormSection title="WAN IDOLA">
                 <FieldGrid fields={form.fieldsIn("wan")} {...form.fieldProps} />
             </FormSection>
 
-            <FormSection
-                title="LAN and Loopback"
-                description="LAN /24 with the FortiGate on .1. The guest VLAN becomes 192.169.<same third octet>.1/24."
-            >
+            <FormSection title="LAN and Loopback">
                 <FieldGrid fields={form.fieldsIn("lan")} {...form.fieldProps} />
             </FormSection>
 
