@@ -2,6 +2,7 @@
 export type AppId =
     | "speedtest"
     | "placeholder"
+    | "firmware"
     | "fortigate"
     | "kfc"
     | "chatime"

@@ -3,6 +3,7 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { fileURLToPath } from "url";
+import { firmwareRouter } from "./server/firmware";
 import { openSpeedTestMiddleware } from "./server/openSpeedTest";
 
 async function startServer() {
@@ -11,6 +12,9 @@ async function startServer() {
 
     // The speedtest engine's download, upload and ping endpoints (before anything that reads bodies).
     app.use(openSpeedTestMiddleware);
+
+    // Firmware store: list and download (files are copied to the server by hand).
+    app.use(firmwareRouter);
 
     // Catch-all for API to prevent HTML responses
     app.all("/api/*splat", (req, res) => {

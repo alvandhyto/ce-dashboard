@@ -8,7 +8,7 @@
  * Each app is its own chunk, downloaded when it is first opened (or when its card is
  * hovered or focused, so it is usually there by the click). The dashboard doesn't carry them.
  */
-import { Folder, Gauge, Terminal } from "lucide-react";
+import { Folder, Gauge, HardDrive, Terminal } from "lucide-react";
 import { lazy, type ComponentType, type ReactNode } from "react";
 
 import type { Accent } from "../lib/accent";
@@ -52,6 +52,15 @@ export const APPS: Record<AppId, AppDefinition> = {
         accent: "blue",
         section: "main",
         ...onDemand(() => import("../tools/speedtest/SpeedtestApp")),
+    },
+    firmware: {
+        id: "firmware",
+        title: "Firmware",
+        description: "Firmware files for FortiGate, Versa, MikroTik and other devices.",
+        icon: <HardDrive className="h-5 w-5" />,
+        accent: "teal",
+        section: "main",
+        ...onDemand(() => import("../tools/firmware/FirmwareApp")),
     },
     placeholder: {
         id: "placeholder",
@@ -141,10 +150,11 @@ const GENERATORS_LAUNCHER: Launcher = {
     restricted: true,
 };
 
-/** Dashboard order: Speedtest, Generators, then the rest. */
+/** Dashboard order: Speedtest, Generators, Firmware, then the rest. */
 export const DASHBOARD_LAUNCHERS: Launcher[] = [
     launcherFor(APPS.speedtest),
     GENERATORS_LAUNCHER,
+    launcherFor(APPS.firmware),
     launcherFor(APPS.placeholder),
 ];
 

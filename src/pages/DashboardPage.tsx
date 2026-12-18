@@ -5,7 +5,6 @@ import { AppHeader } from "../components/layout/AppHeader";
 import { containerClass } from "../components/layout/container";
 import { PageFooter } from "../components/layout/PageFooter";
 import { AppCard } from "../components/launcher/AppCard";
-import { EmptySlot } from "../components/launcher/EmptySlot";
 import { LauncherGrid } from "../components/launcher/LauncherGrid";
 import { cn } from "../lib/cn";
 
@@ -31,7 +30,6 @@ export function DashboardPage({ onOpen }: { onOpen: (route: Route) => void }) {
                             onClick={() => onOpen(route)}
                         />
                     ))}
-                    <EmptySlot label="Space for a future app" />
                 </LauncherGrid>
             </main>
 
