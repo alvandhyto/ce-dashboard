@@ -17,17 +17,31 @@ import {
     listFirmware,
     type FirmwareFile,
 } from "./api";
+import { CompactSelect } from "./CompactSelect";
 import { parseFirmware } from "./parse";
+import { SORT_OPTIONS, sortRows, type Row, type SortKey } from "./sort";
 
 const ALL = "";
 
 const keyOf = (file: FirmwareFile) => `${file.vendor}/${file.name}`;
+
+/** Tag filters, each shown only when some file carries one of its tags. */
+const TAG_GROUPS = [
+    { id: "os", label: "OS", all: "All OS", values: ["Bionic", "Trusty"] },
+    { id: "wsm", label: "WSM", all: "WSM / Non-WSM", values: ["WSM", "Non-WSM"] },
+] as const;
+
+type TagFilters = Record<(typeof TAG_GROUPS)[number]["id"], string>;
+const NO_TAGS: TagFilters = { os: ALL, wsm: ALL };
 
 export default function FirmwareApp({ onBack }: AppProps) {
     const [files, setFiles] = useState<FirmwareFile[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState(ALL);
     const [query, setQuery] = useState("");
+    const [model, setModel] = useState(ALL);
+    const [tags, setTags] = useState<TagFilters>(NO_TAGS);
+    const [sort, setSort] = useState<SortKey>("newest");
     const { toast, show, dismiss } = useToast();
 
     const refresh = useCallback(async () => {
@@ -45,19 +59,44 @@ export default function FirmwareApp({ onBack }: AppProps) {
         void refresh();
     }, [refresh]);
 
-    const rows = useMemo(() => files.map((file) => ({ file, info: parseFirmware(file.name) })), [files]);
+    const rows = useMemo<Row[]>(() => files.map((file) => ({ file, info: parseFirmware(file.name) })), [files]);
 
     const vendors = useMemo(() => [...new Set(files.map((file) => file.vendor))].sort(), [files]);
 
+    const inVendor = useMemo(() => rows.filter(({ file }) => filter === ALL || file.vendor === filter), [rows, filter]);
+
+    const models = useMemo(
+        () =>
+            [...new Set(inVendor.map(({ info }) => info.model).filter((m): m is string => !!m))].sort((a, b) =>
+                a.localeCompare(b, undefined, { numeric: true }),
+            ),
+        [inVendor],
+    );
+
+    const tagGroups = useMemo(
+        () => TAG_GROUPS.filter((group) => inVendor.some(({ info }) => info.tags?.some((t) => (group.values as readonly string[]).includes(t)))),
+        [inVendor],
+    );
+
     const shown = useMemo(() => {
         const needle = query.trim().toLowerCase();
-        return rows.filter(
+        const matches = inVendor.filter(
             ({ file, info }) =>
-                (filter === ALL || file.vendor === filter) &&
+                (model === ALL || info.model === model) &&
+                TAG_GROUPS.every((group) => tags[group.id] === ALL || info.tags?.includes(tags[group.id])) &&
                 (!needle ||
                     [file.name, info.model, info.version].some((text) => text?.toLowerCase().includes(needle))),
         );
-    }, [rows, filter, query]);
+        return sortRows(matches, sort);
+    }, [inVendor, model, tags, query, sort]);
+
+    const filtered = model !== ALL || tags.os !== ALL || tags.wsm !== ALL || query !== "";
+
+    const pickVendor = (name: string) => {
+        setFilter(name);
+        setModel(ALL);
+        setTags(NO_TAGS);
+    };
 
     const totalSize = useMemo(() => shown.reduce((sum, { file }) => sum + file.size, 0), [shown]);
 
@@ -91,37 +130,72 @@ export default function FirmwareApp({ onBack }: AppProps) {
                         </IconButton>
                     }
                     subheader={
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <div className="relative sm:w-64">
-                                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    type="search"
-                                    aria-label="Search"
-                                    placeholder="Search"
-                                    value={query}
-                                    onChange={(event) => setQuery(event.target.value)}
-                                    autoComplete="off"
-                                    spellCheck={false}
-                                    className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400/25 dark:border-white/15 dark:bg-[#0F1218] dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-slate-400"
-                                />
+                        <div className="flex flex-col gap-3">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                <div className="relative sm:w-64">
+                                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                    <input
+                                        type="search"
+                                        aria-label="Search"
+                                        placeholder="Search"
+                                        value={query}
+                                        onChange={(event) => setQuery(event.target.value)}
+                                        autoComplete="off"
+                                        spellCheck={false}
+                                        className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400/25 dark:border-white/15 dark:bg-[#0F1218] dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-slate-400"
+                                    />
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {[ALL, ...vendors].map((name) => (
+                                        <button
+                                            key={name || "all"}
+                                            type="button"
+                                            onClick={() => pickVendor(name)}
+                                            aria-pressed={filter === name}
+                                            className={cn(
+                                                "h-8 cursor-pointer rounded-full border px-3 text-xs font-medium transition-colors",
+                                                filter === name
+                                                    ? "border-teal-700 bg-teal-700 text-white dark:border-teal-500/40 dark:bg-teal-500/20 dark:text-teal-300"
+                                                    : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5",
+                                            )}
+                                        >
+                                            {name || "All"}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
-                            <div className="flex flex-wrap gap-1.5">
-                                {[ALL, ...vendors].map((name) => (
-                                    <button
-                                        key={name || "all"}
-                                        type="button"
-                                        onClick={() => setFilter(name)}
-                                        aria-pressed={filter === name}
-                                        className={cn(
-                                            "h-8 cursor-pointer rounded-full border px-3 text-xs font-medium transition-colors",
-                                            filter === name
-                                                ? "border-teal-700 bg-teal-700 text-white dark:border-teal-500/40 dark:bg-teal-500/20 dark:text-teal-300"
-                                                : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5",
-                                        )}
-                                    >
-                                        {name || "All"}
-                                    </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {models.length > 1 ? (
+                                    <CompactSelect
+                                        label="Model"
+                                        value={model}
+                                        options={[{ value: ALL, label: "All models" }, ...models.map((m) => ({ value: m, label: m }))]}
+                                        onChange={setModel}
+                                    />
+                                ) : null}
+                                {tagGroups.map((group) => (
+                                    <CompactSelect
+                                        key={group.id}
+                                        label={group.label}
+                                        value={tags[group.id]}
+                                        options={[{ value: ALL, label: group.all }, ...group.values.map((v) => ({ value: v, label: v }))]}
+                                        onChange={(value) => setTags((current) => ({ ...current, [group.id]: value }))}
+                                    />
                                 ))}
+                                <CompactSelect label="Sort" value={sort} options={SORT_OPTIONS} onChange={setSort} />
+                                {filtered ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setModel(ALL);
+                                            setTags(NO_TAGS);
+                                            setQuery("");
+                                        }}
+                                        className="h-9 cursor-pointer rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                                    >
+                                        Reset
+                                    </button>
+                                ) : null}
                             </div>
                         </div>
                     }
