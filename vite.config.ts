@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "url";
 import { defineConfig, type Plugin } from "vite";
 import { openSpeedTestMiddleware } from "./server/openSpeedTest";
 
@@ -16,7 +17,7 @@ export default defineConfig({
         // HMR is disabled in AI Studio via DISABLE_HMR env var.
         // Do not modify file watching is disabled to prevent flickering during agent edits.
         hmr: process.env.DISABLE_HMR !== "true",
-        // Firmware images are large and change outside the code; don't watch them.
-        watch: { ignored: ["**/firmware/**"] },
+        // The firmware store (large files, changed by hand) only; not src/tools/firmware.
+        watch: { ignored: [`${fileURLToPath(new URL("./firmware", import.meta.url))}/**`] },
     },
 });
