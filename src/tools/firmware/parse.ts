@@ -6,6 +6,8 @@ export interface FirmwareInfo {
     model?: string;
     version?: string;
     build?: string;
+    /** Extra labels, e.g. Versa's Bionic / WSM. */
+    tags?: string[];
 }
 
 /** FGT_40F-v7.4.8.M-build2795-FORTINET.out, FWF_40F-v7.2.11..., FGT_60F_3G4G-v7.4.4... */
@@ -19,8 +21,9 @@ const FORTINET_FAMILY: Record<string, string> = {
     FSW: "FortiSwitch ",
 };
 
-/** versa-flexvnf-20240612-061234-a2c36a5-22.1.4-B.bin */
-const VERSA = /versa-([a-z]+)-.*?(\d{2}\.\d+\.\d+)(?:-[A-Z])?\./i;
+/** versa-flexvnf-20240612-061234-a2c36a5-22.1.4-B.bin; -B = Bionic (Ubuntu 18.04), none = Trusty (14.04), "wsm" anywhere = WSM build. */
+const VERSA = /versa-([a-z]+)-.*?(\d{2}\.\d+\.\d+)(?:-(B))?(?=[-_.]|$)/i;
+const WSM = /(^|[-_.])wsm([-_.]|$)/i;
 const VERSA_PRODUCT: Record<string, string> = {
     flexvnf: "FlexVNF",
     director: "Director",
@@ -47,7 +50,11 @@ export function parseFirmware(name: string): FirmwareInfo {
     const versa = VERSA.exec(name);
     if (versa) {
         const product = versa[1].toLowerCase();
-        return { model: `Versa ${VERSA_PRODUCT[product] ?? versa[1]}`, version: versa[2] };
+        return {
+            model: `Versa ${VERSA_PRODUCT[product] ?? versa[1]}`,
+            version: versa[2],
+            tags: [versa[3] ? "Bionic" : "Trusty", WSM.test(name) ? "WSM" : "Non-WSM"],
+        };
     }
 
     const routeros = ROUTEROS.exec(name);

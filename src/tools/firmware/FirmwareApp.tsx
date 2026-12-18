@@ -146,6 +146,14 @@ export default function FirmwareApp({ onBack }: AppProps) {
                                                         {info.version}
                                                     </span>
                                                 ) : null}
+                                                {info.tags?.map((tag) => (
+                                                    <span
+                                                        key={tag}
+                                                        className="rounded-md border border-slate-200 px-1.5 py-0.5 text-xs font-medium text-slate-600 dark:border-white/10 dark:text-slate-300"
+                                                    >
+                                                        {tag}
+                                                    </span>
+                                                ))}
                                                 {info.build ? (
                                                     <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
                                                         build {info.build}
