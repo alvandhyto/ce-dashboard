@@ -26,6 +26,7 @@ Everything shares one design system and one registry, so adding a new tool or ge
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Speedtest**   | Measures latency, jitter, download and upload with a live gauge. Built on the [OpenSpeedTest](https://github.com/openspeedtest/Speed-Test) engine. |
 | **Generators**  | Menu of configuration generators, behind an access key. Currently: **FortiGate** (30G and 40F, FortiOS 7.2 and 7.4, single or dual link), **KFC**, **Chatime**, **Rodamas**, **BCA** and **MikroTik** (any client, RouterOS 6 and 7). |
+| **Firmware**    | List and download of firmware files kept on the server. Files are copied in by hand (scp) to `firmware/<vendor>/` in the app folder (gitignored; override with `FIRMWARE_DIR`); the web has no upload. |
 | **Placeholder** | Tic-tac-toe against the computer. A slot for whatever comes next.                                                                            |
 
 ## Tech stack
