@@ -6,22 +6,16 @@ export interface Row {
     info: FirmwareInfo;
 }
 
-export type SortKey = "newest" | "oldest" | "version-desc" | "version-asc" | "name" | "size";
+export type SortKey = "name" | "version" | "size" | "date";
+export type SortDir = "asc" | "desc";
 
-export const SORT_OPTIONS: ReadonlyArray<{ value: SortKey; label: string }> = [
-    { value: "newest", label: "Newest" },
-    { value: "oldest", label: "Oldest" },
-    { value: "version-desc", label: "Version ↓" },
-    { value: "version-asc", label: "Version ↑" },
-    { value: "name", label: "Name A–Z" },
-    { value: "size", label: "Largest" },
-];
+/** The direction a column starts in when first clicked: newest, highest and largest first. */
+export const FIRST_DIR: Record<SortKey, SortDir> = { name: "asc", version: "desc", size: "desc", date: "desc" };
 
-/** 7.4.10 after 7.4.9; files without a version go last. */
-function compareVersion(a?: string, b?: string): number {
-    if (!a || !b) return a ? -1 : b ? 1 : 0;
-    const pa = a.match(/\d+/g)!.map(Number);
-    const pb = b.match(/\d+/g)!.map(Number);
+/** 7.4.10 after 7.4.9. */
+function compareVersion(a: string, b: string): number {
+    const pa = a.match(/\d+/g)?.map(Number) ?? [];
+    const pb = b.match(/\d+/g)?.map(Number) ?? [];
     for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
         const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
         if (diff) return diff;
@@ -29,25 +23,25 @@ function compareVersion(a?: string, b?: string): number {
     return 0;
 }
 
-const byName = (a: Row, b: Row) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true });
+const title = (row: Row) => row.info.model ?? row.file.vendor;
+const byName = (a: Row, b: Row) =>
+    title(a).localeCompare(title(b), undefined, { numeric: true }) ||
+    a.file.name.localeCompare(b.file.name, undefined, { numeric: true });
 
-export function sortRows(rows: Row[], key: SortKey): Row[] {
-    const sorted = [...rows];
-    switch (key) {
-        case "newest":
-            return sorted.sort((a, b) => b.file.modifiedAt.localeCompare(a.file.modifiedAt));
-        case "oldest":
-            return sorted.sort((a, b) => a.file.modifiedAt.localeCompare(b.file.modifiedAt));
-        case "version-desc":
-            return sorted.sort((a, b) => {
-                if (!a.info.version || !b.info.version) return compareVersion(a.info.version, b.info.version);
-                return compareVersion(b.info.version, a.info.version) || byName(a, b);
-            });
-        case "version-asc":
-            return sorted.sort((a, b) => compareVersion(a.info.version, b.info.version) || byName(a, b));
-        case "name":
-            return sorted.sort(byName);
-        case "size":
-            return sorted.sort((a, b) => b.file.size - a.file.size);
-    }
+const COMPARE: Record<SortKey, (a: Row, b: Row) => number> = {
+    name: byName,
+    version: (a, b) => compareVersion(a.info.version!, b.info.version!),
+    size: (a, b) => a.file.size - b.file.size,
+    date: (a, b) => a.file.modifiedAt.localeCompare(b.file.modifiedAt),
+};
+
+/** Files without a version stay at the bottom whichever way versions are sorted. */
+export function sortRows(rows: Row[], key: SortKey, dir: SortDir): Row[] {
+    const sign = dir === "asc" ? 1 : -1;
+    return [...rows].sort((a, b) => {
+        if (key === "version" && (!a.info.version || !b.info.version)) {
+            return (a.info.version ? 0 : 1) - (b.info.version ? 0 : 1) || byName(a, b);
+        }
+        return sign * COMPARE[key](a, b) || byName(a, b);
+    });
 }
